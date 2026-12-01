@@ -1,0 +1,505 @@
+{
+  "keyMap": [
+    { "win": "Ctrl", "mac": "⌘ Command", "note": "绝大多数快捷键把 Ctrl 换成 ⌘" },
+    { "win": "Alt", "mac": "⌥ Option", "note": "辅助功能键，输入特殊符号或词级移动" },
+    { "win": "Win", "mac": "⌘ / 🌐", "note": "搜索用 ⌘Space，锁屏用 ⌃⌘Q" },
+    { "win": "Backspace", "mac": "⌫ Delete", "note": "向左删除一个字符" },
+    { "win": "Delete", "mac": "Fn + ⌫", "note": "向后（右侧）删除字符" },
+    { "win": "Enter (改名)", "mac": "Return", "note": "Finder 中按回车是重命名，⌘↓ 才是打开" }
+  ],
+  "systemShortcuts": [
+    {
+      "id": "sys_copy",
+      "title": "复制",
+      "desc": "Windows 的 Ctrl 替换为 ⌘ Command",
+      "mac": ["⌘", "C"],
+      "win": "Ctrl + C",
+      "category": "edit",
+      "freq": 100,
+      "keywords": "copy fuzhi ctrl+c"
+    },
+    {
+      "id": "sys_paste",
+      "title": "粘贴",
+      "desc": "通用粘贴（Finder 中粘贴文件也是它）",
+      "mac": ["⌘", "V"],
+      "win": "Ctrl + V",
+      "category": "edit",
+      "freq": 99,
+      "keywords": "paste zhantie ctrl+v"
+    },
+    {
+      "id": "sys_paste_plain",
+      "title": "无格式粘贴（纯文本）",
+      "desc": "只粘贴纯文本，不带原网页字体和背景格式",
+      "mac": ["⌥", "⇧", "⌘", "V"],
+      "win": "Ctrl + Shift + V",
+      "category": "edit",
+      "freq": 93,
+      "keywords": "plain text paste chunwenben ctrl+shift+v"
+    },
+    {
+      "id": "sys_cut",
+      "title": "剪切文本",
+      "desc": "注意：Finder 里不能用 ⌘X 剪切文件！先 ⌘C 复制，再 ⌘⌥V 移动",
+      "mac": ["⌘", "X"],
+      "win": "Ctrl + X",
+      "category": "edit",
+      "freq": 95,
+      "keywords": "cut jianqie ctrl+x"
+    },
+    {
+      "id": "sys_undo",
+      "title": "撤销",
+      "desc": "撤销上一步操作（Finder 文件操作也能撤销！）",
+      "mac": ["⌘", "Z"],
+      "win": "Ctrl + Z",
+      "category": "edit",
+      "freq": 98,
+      "keywords": "undo chexiao ctrl+z"
+    },
+    {
+      "id": "sys_redo",
+      "title": "重做 / 恢复撤销",
+      "desc": "Windows 用 Ctrl+Y，Mac 通常是 ⌘+⇧+Z",
+      "mac": ["⌘", "⇧", "Z"],
+      "win": "Ctrl + Y / Ctrl + Shift + Z",
+      "category": "edit",
+      "freq": 92,
+      "keywords": "redo chongzuo ctrl+y"
+    },
+    {
+      "id": "sys_select_all",
+      "title": "全选",
+      "desc": "选中全部文本或文件",
+      "mac": ["⌘", "A"],
+      "win": "Ctrl + A",
+      "category": "edit",
+      "freq": 96,
+      "keywords": "select all quanxuan ctrl+a"
+    },
+    {
+      "id": "sys_save",
+      "title": "保存",
+      "desc": "保存当前文档",
+      "mac": ["⌘", "S"],
+      "win": "Ctrl + S",
+      "category": "edit",
+      "freq": 97,
+      "keywords": "save baocun ctrl+s"
+    },
+    {
+      "id": "sys_find",
+      "title": "页内查找",
+      "desc": "在当前文档或网页中查找关键词",
+      "mac": ["⌘", "F"],
+      "win": "Ctrl + F",
+      "category": "edit",
+      "freq": 96,
+      "keywords": "find search chazhao ctrl+f"
+    },
+    {
+      "id": "sys_switch_app",
+      "title": "切换应用程序",
+      "desc": "类似 Alt+Tab，注意：只切换「应用」，同应用多窗口要用 ⌘+`",
+      "mac": ["⌘", "Tab"],
+      "win": "Alt + Tab",
+      "category": "window",
+      "freq": 99,
+      "keywords": "switch app qiehuan alt+tab"
+    },
+    {
+      "id": "sys_switch_win",
+      "title": "同应用内切换窗口",
+      "desc": "比如开了两个 Chrome 或两个 Finder 窗口时互相切换（Tab 上方的 ` 键）",
+      "mac": ["⌘", "`"],
+      "win": "Alt + Tab (同软件窗口)",
+      "category": "window",
+      "freq": 91,
+      "keywords": "switch window tongyingyong chuangkou alt+tab"
+    },
+    {
+      "id": "sys_spotlight",
+      "title": "聚焦全局搜索 (Spotlight)",
+      "desc": "搜应用、搜文件、算数学题、查汇率都能直接按它",
+      "mac": ["⌘", "Space"],
+      "win": "Win 键",
+      "category": "system",
+      "freq": 98,
+      "keywords": "spotlight search sousuo win"
+    },
+    {
+      "id": "sys_screenshot_area",
+      "title": "区域截图（保存到桌面）",
+      "desc": "框选区域截图，按 Space 可切换为截取整个窗口",
+      "mac": ["⌘", "⇧", "4"],
+      "win": "Win + Shift + S",
+      "category": "screenshot",
+      "freq": 97,
+      "keywords": "screenshot jietu prtsc win+shift+s"
+    },
+    {
+      "id": "sys_screenshot_clip",
+      "title": "区域截图到剪贴板（直接粘贴）",
+      "desc": "加上 Ctrl 键，截完直接 ⌘V 发给微信/飞书，不产生桌面文件！",
+      "mac": ["⌃", "⌘", "⇧", "4"],
+      "win": "Win + Shift + S / PrtSc",
+      "category": "screenshot",
+      "freq": 94,
+      "keywords": "screenshot clipboard jietu zhantie prtsc"
+    },
+    {
+      "id": "sys_screenshot_tool",
+      "title": "截图与录屏面板",
+      "desc": "呼出完整截图/录屏工具栏，可选择保存位置",
+      "mac": ["⌘", "⇧", "5"],
+      "win": "Win + Shift + S / Win + G",
+      "category": "screenshot",
+      "freq": 88,
+      "keywords": "screenshot record luping jietu"
+    },
+    {
+      "id": "sys_screenshot_full",
+      "title": "全屏截图",
+      "desc": "截取整个屏幕并保存到桌面",
+      "mac": ["⌘", "⇧", "3"],
+      "win": "PrtSc / Win + PrtSc",
+      "category": "screenshot",
+      "freq": 84,
+      "keywords": "fullscreen screenshot quanping jietu prtsc"
+    },
+    {
+      "id": "sys_close_tab",
+      "title": "关闭当前窗口 / 标签页",
+      "desc": "只关当前窗口或网页标签，不退出整个软件（区别于 ⌘Q）",
+      "mac": ["⌘", "W"],
+      "win": "Ctrl + W / Ctrl + F4",
+      "category": "window",
+      "freq": 95,
+      "keywords": "close window tab guanbi ctrl+w"
+    },
+    {
+      "id": "sys_quit_app",
+      "title": "完全退出当前软件",
+      "desc": "重要差异！Mac 点红叉只是关窗口，按 ⌘Q 才会彻底退出软件",
+      "mac": ["⌘", "Q"],
+      "win": "Alt + F4",
+      "category": "window",
+      "freq": 94,
+      "keywords": "quit exit tuichu alt+f4"
+    },
+    {
+      "id": "sys_lock_screen",
+      "title": "立即锁屏",
+      "desc": "离开工位一键锁屏（Ctrl + Command + Q）",
+      "mac": ["⌃", "⌘", "Q"],
+      "win": "Win + L",
+      "category": "system",
+      "freq": 93,
+      "keywords": "lock screen suoping win+l"
+    },
+    {
+      "id": "sys_input_source",
+      "title": "切换输入法（中/英文）",
+      "desc": "也可短按左下角 🌐 键或 CapsLock（可在键盘设置开启）",
+      "mac": ["⌃", "Space"],
+      "win": "Win + Space / Ctrl + Space",
+      "category": "system",
+      "freq": 92,
+      "keywords": "input method shurufa zhongyingwen win+space"
+    },
+    {
+      "id": "sys_minimize",
+      "title": "最小化当前窗口",
+      "desc": "把当前窗口收进程序坞（Dock）右侧",
+      "mac": ["⌘", "M"],
+      "win": "Win + ↓",
+      "category": "window",
+      "freq": 85,
+      "keywords": "minimize zuixiaohua"
+    },
+    {
+      "id": "sys_hide_app",
+      "title": "隐藏当前软件所有窗口",
+      "desc": "快速隐身！比最小化更快，不会进 Dock 堆叠",
+      "mac": ["⌘", "H"],
+      "win": "Win + D (隐藏当前)",
+      "category": "window",
+      "freq": 87,
+      "keywords": "hide yincang win+d"
+    },
+    {
+      "id": "sys_hide_others",
+      "title": "隐藏其他所有软件（专注模式）",
+      "desc": "只保留当前软件，其他窗口全部隐藏",
+      "mac": ["⌥", "⌘", "H"],
+      "win": "Win + Home",
+      "category": "window",
+      "freq": 78,
+      "keywords": "hide others zhuanzhu"
+    },
+    {
+      "id": "sys_fullscreen",
+      "title": "切换全屏模式",
+      "desc": "类似 Windows F11，再按一次退出全屏",
+      "mac": ["⌃", "⌘", "F"],
+      "win": "F11",
+      "category": "window",
+      "freq": 86,
+      "keywords": "fullscreen quanping f11"
+    },
+    {
+      "id": "sys_show_desktop",
+      "title": "显示桌面（推开所有窗口）",
+      "desc": "或用四指张开手势，再按一次恢复窗口",
+      "mac": ["Fn", "F11"],
+      "win": "Win + D",
+      "category": "window",
+      "freq": 86,
+      "keywords": "show desktop zhuomian win+d"
+    },
+    {
+      "id": "sys_force_quit",
+      "title": "强制退出无响应软件（任务管理器）",
+      "desc": "软件卡死时使用，类似 Windows 的 Ctrl+Shift+Esc",
+      "mac": ["⌥", "⌘", "Esc"],
+      "win": "Ctrl + Shift + Esc / Ctrl+Alt+Del",
+      "category": "system",
+      "freq": 90,
+      "keywords": "force quit task manager qiangzhi tuichu renwuguanliqi"
+    },
+    {
+      "id": "sys_forward_delete",
+      "title": "向后删除（右侧字符）",
+      "desc": "Mac 键盘的 Delete 键其实是 Backspace，加 Fn 才是 Windows Delete",
+      "mac": ["Fn", "⌫"],
+      "win": "Delete",
+      "category": "edit",
+      "freq": 90,
+      "keywords": "delete forward shanchu del"
+    },
+    {
+      "id": "sys_delete_word",
+      "title": "删除光标前整个单词",
+      "desc": "比 Windows Ctrl+Backspace 对应 ⌥+⌫",
+      "mac": ["⌥", "⌫"],
+      "win": "Ctrl + Backspace",
+      "category": "edit",
+      "freq": 85,
+      "keywords": "delete word shanchu danci ctrl+backspace"
+    },
+    {
+      "id": "sys_line_start",
+      "title": "光标跳到行首 / 行尾",
+      "desc": "Mac 没有 Home/End 键，用 ⌘ + ←/→ 代替！",
+      "mac": ["⌘", "← / →"],
+      "win": "Home / End",
+      "category": "edit",
+      "freq": 89,
+      "keywords": "home end hangshou hangwei"
+    },
+    {
+      "id": "sys_doc_start",
+      "title": "光标跳到文档开头 / 结尾",
+      "desc": "直接跳到全文最顶部或最底部",
+      "mac": ["⌘", "↑ / ↓"],
+      "win": "Ctrl + Home / Ctrl + End",
+      "category": "edit",
+      "freq": 84,
+      "keywords": "top bottom doc start end ctrl+home"
+    },
+    {
+      "id": "sys_word_jump",
+      "title": "按单词左右跳转光标",
+      "desc": "Windows 用 Ctrl+←/→，Mac 换成 ⌥ Option + ←/→",
+      "mac": ["⌥", "← / →"],
+      "win": "Ctrl + ← / →",
+      "category": "edit",
+      "freq": 86,
+      "keywords": "word jump danci tiaozhuan"
+    },
+    {
+      "id": "sys_emoji",
+      "title": "打开 Emoji 表情符号面板",
+      "desc": "任何输入框都能呼出系统表情和特殊符号",
+      "mac": ["⌃", "⌘", "Space"],
+      "win": "Win + .",
+      "category": "edit",
+      "freq": 82,
+      "keywords": "emoji biaoqing win+."
+    },
+    {
+      "id": "sys_new_window",
+      "title": "新建窗口 / 新建文档",
+      "desc": "绝大多数软件通用的新建操作",
+      "mac": ["⌘", "N"],
+      "win": "Ctrl + N",
+      "category": "window",
+      "freq": 88,
+      "keywords": "new window xinjian ctrl+n"
+    },
+    {
+      "id": "sys_settings",
+      "title": "打开当前软件的「设置 / 偏好设置」",
+      "desc": "Mac 统一规范！几乎所有 Mac 软件都是 ⌘ + ,（逗号）",
+      "mac": ["⌘", ","],
+      "win": "Ctrl + , (各自不同)",
+      "category": "system",
+      "freq": 87,
+      "keywords": "settings preferences shezhi pianhaoshezhi"
+    },
+    {
+      "id": "sys_mission_control",
+      "title": "调度中心（查看所有窗口与桌面）",
+      "desc": "类似 Win+Tab 多桌面视图，也可触控板三指/四指上滑",
+      "mac": ["⌃", "↑"],
+      "win": "Win + Tab",
+      "category": "window",
+      "freq": 85,
+      "keywords": "mission control diaodu win+tab"
+    },
+    {
+      "id": "sys_space_switch",
+      "title": "切换左/右虚拟桌面",
+      "desc": "在多个桌面空间之间横移（也可三指左右滑）",
+      "mac": ["⌃", "← / →"],
+      "win": "Ctrl + Win + ← / →",
+      "category": "window",
+      "freq": 83,
+      "keywords": "virtual desktop space zhuomian qiehuan"
+    },
+    {
+      "id": "sys_print",
+      "title": "打印 / 导出 PDF",
+      "desc": "Mac 打印窗口左下角可直接「存储为 PDF」",
+      "mac": ["⌘", "P"],
+      "win": "Ctrl + P",
+      "category": "edit",
+      "freq": 75,
+      "keywords": "print pdf dayin ctrl+p"
+    },
+    {
+      "id": "sys_lookup",
+      "title": "快速查词典 / 翻译",
+      "desc": "光标悬停单词按此键（或三指轻点）直接弹窗查词",
+      "mac": ["⌃", "⌘", "D"],
+      "win": "无内置",
+      "category": "system",
+      "freq": 74,
+      "keywords": "dictionary lookup fanyi cidian"
+    },
+    {
+      "id": "sys_dock_toggle",
+      "title": "显示 / 自动隐藏程序坞 (Dock)",
+      "desc": "屏幕空间不够时一键隐藏底部 Dock 栏",
+      "mac": ["⌥", "⌘", "D"],
+      "win": "无",
+      "category": "system",
+      "freq": 72,
+      "keywords": "dock hide chengxuwu"
+    }
+  ],
+  "appShortcuts": {
+    "com.apple.finder": {
+      "name": "访达 (Finder)",
+      "shortcuts": [
+        { "title": "重命名文件 / 文件夹", "desc": "Windows 按 F2，Mac 直接按回车 Return！", "mac": ["Return"], "win": "F2", "freq": 99, "keywords": "rename chongmingming f2" },
+        { "title": "打开选中的文件夹 / 文件", "desc": "Mac 按回车是改名，打开文件夹要按 ⌘+↓ 或 ⌘+O", "mac": ["⌘", "↓"], "win": "Enter", "freq": 98, "keywords": "open dakai enter" },
+        { "title": "返回上一级文件夹", "desc": "对应上面的 ⌘+↓ 进入文件夹", "mac": ["⌘", "↑"], "win": "Alt + ↑ / Backspace", "freq": 95, "keywords": "parent up shangyiji" },
+        { "title": "剪切并移动文件（关键！）", "desc": "先 ⌘C 复制文件，再到目标文件夹按 ⌘+⌥+V 即可移动！", "mac": ["⌥", "⌘", "V"], "win": "Ctrl+X 后 Ctrl+V", "freq": 97, "keywords": "move cut file jianqie yidong ctrl+x" },
+        { "title": "删除文件（移到废纸篓）", "desc": "不是直接按 Delete 键！必须加 ⌘ Command", "mac": ["⌘", "⌫"], "win": "Delete", "freq": 98, "keywords": "delete trash shanchu feizhilou" },
+        { "title": "彻底永久删除文件", "desc": "跳过废纸篓直接永久删除", "mac": ["⌥", "⌘", "⌫"], "win": "Shift + Delete", "freq": 86, "keywords": "permanent delete yongjiu shanchu shift+delete" },
+        { "title": "快速预览文件（不用打开软件）", "desc": "选中图片/PDF/视频/文档按空格键秒看，超好用！", "mac": ["Space"], "win": "无 (需QuickLook)", "freq": 97, "keywords": "quicklook preview yulan space" },
+        { "title": "显示 / 隐藏隐藏文件（以 . 开头）", "desc": "查看 .git / .env / .zshrc 等隐藏文件必用", "mac": ["⌘", "⇧", "."], "win": "查看隐藏项目", "freq": 92, "keywords": "hidden files yincang wenjian" },
+        { "title": "新建文件夹", "desc": "在当前目录新建空文件夹", "mac": ["⌘", "⇧", "N"], "win": "Ctrl + Shift + N", "freq": 93, "keywords": "new folder xinjian wenjianjia" },
+        { "title": "前往指定路径（输入地址）", "desc": "类似资源管理器点击地址栏输入路径", "mac": ["⌘", "⇧", "G"], "win": "Ctrl + L / Alt + D", "freq": 89, "keywords": "go to folder lujing dizhi" },
+        { "title": "查看文件属性 / 大小（显示简介）", "desc": "查看文件体积、路径、权限等详细信息", "mac": ["⌘", "I"], "win": "Alt + Enter", "freq": 90, "keywords": "get info shuxing alt+enter" },
+        { "title": "显示 / 隐藏路径栏", "desc": "在访达底部显示当前完整文件路径", "mac": ["⌥", "⌘", "P"], "win": "默认显示", "freq": 80, "keywords": "path bar lujinglan" },
+        { "title": "新建访达标签页", "desc": "在同一个访达窗口中开多个标签页", "mac": ["⌘", "T"], "win": "Ctrl + T", "freq": 85, "keywords": "new tab biaoqianye" },
+        { "title": "前往「下载」/「桌面」/「文稿」", "desc": "分别对应 ⌥⌘L(下载) / ⌘⇧D(桌面) / ⌘⇧O(文稿)", "mac": ["⌥", "⌘", "L"], "win": "侧边栏快捷入口", "freq": 82, "keywords": "downloads xiazai" }
+      ]
+    },
+    "com.google.Chrome": {
+      "name": "Google Chrome",
+      "shortcuts": [
+        { "title": "新建标签页", "desc": "打开新的空白标签", "mac": ["⌘", "T"], "win": "Ctrl + T", "freq": 99, "keywords": "new tab xinjian" },
+        { "title": "关闭当前标签页", "desc": "不会退出 Chrome", "mac": ["⌘", "W"], "win": "Ctrl + W", "freq": 98, "keywords": "close tab guanbi" },
+        { "title": "重新打开刚关闭的标签页", "desc": "手滑关错网页的救星", "mac": ["⌘", "⇧", "T"], "win": "Ctrl + Shift + T", "freq": 97, "keywords": "reopen tab huifu ctrl+shift+t" },
+        { "title": "聚焦地址栏", "desc": "直接输入网址或搜索内容", "mac": ["⌘", "L"], "win": "Ctrl + L / Alt + D", "freq": 96, "keywords": "address bar dizhilan" },
+        { "title": "刷新当前页面", "desc": "普通刷新（硬刷新清缓存用 ⌘+⇧+R）", "mac": ["⌘", "R"], "win": "F5 / Ctrl + R", "freq": 95, "keywords": "refresh shuaxin f5" },
+        { "title": "强制刷新（忽略缓存）", "desc": "前端调试或页面卡住时用", "mac": ["⌘", "⇧", "R"], "win": "Ctrl + F5 / Ctrl+Shift+R", "freq": 89, "keywords": "hard reload qiangzhi shuaxin ctrl+f5" },
+        { "title": "切换到下一个 / 上一个标签页", "desc": "也可用 ⌘ + ⌥ + → / ←", "mac": ["⌃", "Tab"], "win": "Ctrl + Tab", "freq": 94, "keywords": "next tab qiehuan biaoqian" },
+        { "title": "按序号直达第 1~8 个标签页", "desc": "⌘+9 直达最后一个标签页", "mac": ["⌘", "1~8"], "win": "Ctrl + 1~8", "freq": 87, "keywords": "tab index" },
+        { "title": "后退 / 前进网页", "desc": "也可双指在触控板左右滑动", "mac": ["⌘", "[ / ]"], "win": "Alt + ← / →", "freq": 91, "keywords": "back forward houtui qianjin" },
+        { "title": "打开无痕浏览窗口", "desc": "注意 Mac 是 ⌘+⇧+N", "mac": ["⌘", "⇧", "N"], "win": "Ctrl + Shift + N", "freq": 88, "keywords": "incognito wuhen" },
+        { "title": "打开开发者工具 (DevTools)", "desc": "相当于 Windows 的 F12", "mac": ["⌥", "⌘", "I"], "win": "F12 / Ctrl+Shift+I", "freq": 90, "keywords": "devtools f12 kaifazhe" },
+        { "title": "打开下载记录 / 历史记录", "desc": "下载是 ⌘⇧J，历史记录是 ⌘Y", "mac": ["⌘", "Y"], "win": "Ctrl + H / Ctrl + J", "freq": 84, "keywords": "history downloads lishi xiazai" },
+        { "title": "网页缩放（放大 / 缩小 / 重置）", "desc": "重置为 100% 按 ⌘ + 0", "mac": ["⌘", "+ / -"], "win": "Ctrl + +/-", "freq": 83, "keywords": "zoom suofang" },
+        { "title": "添加当前页到书签", "desc": "显示/隐藏书签栏用 ⌘+⇧+B", "mac": ["⌘", "D"], "win": "Ctrl + D", "freq": 85, "keywords": "bookmark shuqian" }
+      ]
+    },
+    "com.apple.Safari": {
+      "name": "Safari 浏览器",
+      "shortcuts": [
+        { "title": "新建标签页", "desc": "打开新标签", "mac": ["⌘", "T"], "win": "Ctrl + T", "freq": 99, "keywords": "new tab" },
+        { "title": "关闭当前标签页", "desc": "关闭标签", "mac": ["⌘", "W"], "win": "Ctrl + W", "freq": 98, "keywords": "close tab" },
+        { "title": "恢复刚关闭的标签页", "desc": "注意 Safari 是 ⌘+⇧+T 或 ⌘+Z", "mac": ["⌘", "⇧", "T"], "win": "Ctrl + Shift + T", "freq": 96, "keywords": "reopen tab" },
+        { "title": "聚焦地址栏", "desc": "输入网址或搜索", "mac": ["⌘", "L"], "win": "Ctrl + L", "freq": 95, "keywords": "address bar" },
+        { "title": "刷新页面", "desc": "重新加载页面", "mac": ["⌘", "R"], "win": "F5 / Ctrl + R", "freq": 94, "keywords": "refresh" },
+        { "title": "切换标签页", "desc": "或用 ⌘ + ⇧ + [ / ]", "mac": ["⌃", "Tab"], "win": "Ctrl + Tab", "freq": 92, "keywords": "switch tab" },
+        { "title": "进入无痕浏览窗口", "desc": "打开隐私窗口", "mac": ["⌘", "⇧", "N"], "win": "Ctrl + Shift + N", "freq": 86, "keywords": "private window" }
+      ]
+    },
+    "com.jetbrains.intellij": {
+      "name": "IntelliJ IDEA",
+      "shortcuts": [
+        { "title": "Search Everywhere（全局搜一切）", "desc": "连按两次 Shift，搜类、文件、命令、设置", "mac": ["⇧", "⇧"], "win": "Shift + Shift", "freq": 99, "keywords": "search everywhere sousuo" },
+        { "title": "快速打开文件", "desc": "Windows 是 Ctrl+Shift+N，Mac 默认是 ⌘+⇧+O", "mac": ["⌘", "⇧", "O"], "win": "Ctrl + Shift + N", "freq": 97, "keywords": "open file wenjian" },
+        { "title": "按类名搜索跳转", "desc": "Windows 是 Ctrl+N，Mac 是 ⌘+O", "mac": ["⌘", "O"], "win": "Ctrl + N", "freq": 96, "keywords": "goto class lei" },
+        { "title": "项目全局搜索内容", "desc": "在整个项目中搜索代码文本", "mac": ["⌘", "⇧", "F"], "win": "Ctrl + Shift + F", "freq": 96, "keywords": "find in files quanju sousuo" },
+        { "title": "跳转到定义 / 查看调用处", "desc": "Windows Ctrl+B -> Mac ⌘+B（或 ⌘+单击）", "mac": ["⌘", "B"], "win": "Ctrl + B", "freq": 95, "keywords": "declaration definition tiaozhuan" },
+        { "title": "返回上一次光标位置 / 前进", "desc": "看源码跳转后快速回退", "mac": ["⌘", "["], "win": "Ctrl + Alt + ←", "freq": 93, "keywords": "back navigate houtui" },
+        { "title": "智能修复建议 (Show Context Actions)", "desc": "自动导包、快速修错，Windows 是 Alt+Enter", "mac": ["⌥", "Return"], "win": "Alt + Enter", "freq": 94, "keywords": "quick fix alt+enter" },
+        { "title": "格式化代码", "desc": "Windows 是 Ctrl+Alt+L", "mac": ["⌥", "⌘", "L"], "win": "Ctrl + Alt + L", "freq": 92, "keywords": "reformat geshihua" },
+        { "title": "查看最近打开的文件", "desc": "超级高频！", "mac": ["⌘", "E"], "win": "Ctrl + E", "freq": 91, "keywords": "recent files zuijin" },
+        { "title": "重命名符号 (Rename)", "desc": "安全重命名变量、函数、类名", "mac": ["⇧", "F6"], "win": "Shift + F6", "freq": 90, "keywords": "rename chongmingming" }
+      ]
+    },
+    "com.google.antigravity": {
+      "name": "Antigravity / VS Code",
+      "shortcuts": [
+        { "title": "命令面板 (Command Palette)", "desc": "搜索执行所有编辑器功能", "mac": ["⌘", "⇧", "P"], "win": "Ctrl + Shift + P", "freq": 99, "keywords": "command palette mingling" },
+        { "title": "快速打开文件", "desc": "按文件名秒开文件", "mac": ["⌘", "P"], "win": "Ctrl + P", "freq": 98, "keywords": "quick open wenjian" },
+        { "title": "项目全局搜索", "desc": "跨文件搜索关键词", "mac": ["⌘", "⇧", "F"], "win": "Ctrl + Shift + F", "freq": 97, "keywords": "find in files quanju" },
+        { "title": "打开 / 收起集成终端", "desc": "⌃ + `(数字1左边那个键)", "mac": ["⌃", "`"], "win": "Ctrl + `", "freq": 95, "keywords": "terminal zhongduan" },
+        { "title": "切换左侧边栏", "desc": "隐藏/显示文件树扩展面板", "mac": ["⌘", "B"], "win": "Ctrl + B", "freq": 93, "keywords": "sidebar cebianlan" },
+        { "title": "单行注释 / 取消注释", "desc": "快速注释代码", "mac": ["⌘", "/"], "win": "Ctrl + /", "freq": 94, "keywords": "comment zhushi" },
+        { "title": "选中下一个相同词（多光标）", "desc": "批量修改变量名超快", "mac": ["⌘", "D"], "win": "Ctrl + D", "freq": 92, "keywords": "multi cursor duoguangbiao" },
+        { "title": "向上/下移动当前行", "desc": "Windows 是 Alt+↑/↓", "mac": ["⌥", "↑ / ↓"], "win": "Alt + ↑ / ↓", "freq": 90, "keywords": "move line yidong" },
+        { "title": "格式化当前文件", "desc": "Windows 是 Shift+Alt+F", "mac": ["⌥", "⇧", "F"], "win": "Shift + Alt + F", "freq": 89, "keywords": "format geshihua" }
+      ]
+    },
+    "com.microsoft.VSCode": {
+      "aliasOf": "com.google.antigravity"
+    },
+    "com.electron.lark": {
+      "name": "飞书 (Lark)",
+      "shortcuts": [
+        { "title": "全局搜索（搜人/群/消息/文档）", "desc": "飞书最常用的万能搜索框", "mac": ["⌘", "K"], "win": "Ctrl + K", "freq": 99, "keywords": "search sousuo" },
+        { "title": "快速切换最近会话", "desc": "或用 ⌘ + J", "mac": ["⌘", "J"], "win": "Ctrl + J", "freq": 93, "keywords": "jump switch" },
+        { "title": "飞书截图", "desc": "直接截取并贴到聊天框", "mac": ["⌘", "⇧", "A"], "win": "Ctrl + Shift + A", "freq": 95, "keywords": "screenshot jietu" },
+        { "title": "消息内换行（不发送）", "desc": "需要打多段话时使用", "mac": ["⇧", "Return"], "win": "Shift + Enter", "freq": 92, "keywords": "newline huanhang" }
+      ]
+    },
+    "com.apple.Terminal": {
+      "name": "终端 (Terminal)",
+      "shortcuts": [
+        { "title": "清屏 (Clear)", "desc": "清掉当前屏幕输出", "mac": ["⌘", "K"], "win": "Ctrl + L / cls", "freq": 98, "keywords": "clear qingping" },
+        { "title": "中断当前命令 (SIGINT)", "desc": "注意！终端里中断进程依然是 Ctrl + C（不是 ⌘C！）", "mac": ["⌃", "C"], "win": "Ctrl + C", "freq": 99, "keywords": "interrupt cancel zhongduan" },
+        { "title": "复制 / 粘贴命令", "desc": "Mac 终端专门用 ⌘C / ⌘V 复制粘贴，跟 ⌃C 互不冲突！", "mac": ["⌘", "C / V"], "win": "Ctrl + Shift + C / V", "freq": 97, "keywords": "copy paste fuzhi zhantie" },
+        { "title": "新建终端标签页", "desc": "开一个新的命令行标签", "mac": ["⌘", "T"], "win": "Ctrl + Shift + T", "freq": 94, "keywords": "new tab" },
+        { "title": "搜索历史命令", "desc": "输入关键词找以前运行过的命令", "mac": ["⌃", "R"], "win": "Ctrl + R", "freq": 92, "keywords": "history lishi" }
+      ]
+    }
+  }
+}

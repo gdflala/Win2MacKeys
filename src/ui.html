@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Win2Mac 快捷键助手</title>
+<style>
+  :root {
+    --bg: rgba(24, 26, 32, 0.96);
+    --surface: rgba(255, 255, 255, 0.055);
+    --surface-hover: rgba(255, 255, 255, 0.095);
+    --border: rgba(255, 255, 255, 0.10);
+    --text: #f3f4f6;
+    --text-muted: #9ca3af;
+    --text-dim: #6b7280;
+    --accent: #3b82f6;
+    --accent-soft: rgba(59, 130, 246, 0.18);
+    --gold: #f59e0b;
+    --gold-soft: rgba(245, 158, 11, 0.16);
+    --green: #10b981;
+    --green-soft: rgba(16, 185, 129, 0.16);
+    --win-bg: rgba(99, 102, 241, 0.16);
+    --win-text: #a5b4fc;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "SF Pro Text", "Helvetica Neue", sans-serif;
+    color: var(--text);
+    font-size: 13px;
+  }
+
+  .hud {
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 18px 10px;
+    border-bottom: 1px solid var(--border);
+    gap: 10px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .logo {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    color: #fff;
+    flex-shrink: 0;
+    box-shadow: 0 2px 10px rgba(59, 130, 246, 0.35);
+  }
+
+  .brand-text {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .brand-title {
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .app-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--green-soft);
+    color: #6ee7b7;
+    font-size: 11.5px;
+    font-weight: 500;
+    max-width: 240px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .app-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    flex-shrink: 0;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .pill-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 11.5px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s;
+  }
+
+  .pill-btn:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+
+  .pill-btn.active {
+    background: var(--accent-soft);
+    border-color: rgba(59, 130, 246, 0.45);
+    color: #93c5fd;
+  }
+
+  /* Accessibility Banner */
+  .perm-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 18px;
+    background: rgba(245, 158, 11, 0.12);
+    border-bottom: 1px solid rgba(245, 158, 11, 0.25);
+    color: #fcd34d;
+    font-size: 12px;
+  }
+
+  .perm-banner.show {
+    display: flex;
+  }
+
+  .perm-btn {
+    background: #f59e0b;
+    color: #111827;
+    border: none;
+    border-radius: 7px;
+    padding: 5px 12px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .perm-btn:hover {
+    background: #fbbf24;
+  }
+
+  /* Search & Quick Win->Mac Strip */
+  .search-wrap {
+    padding: 12px 18px 8px;
+  }
+
+  .search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 13px;
+    color: var(--text-dim);
+    font-size: 14px;
+    pointer-events: none;
+  }
+
+  .search-input {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    padding: 10px 72px 10px 36px;
+    color: var(--text);
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .search-input:focus {
+    border-color: var(--accent);
+    background: rgba(255, 255, 255, 0.09);
+  }
+
+  .search-input::placeholder {
+    color: var(--text-dim);
+  }
+
+  .clear-btn {
+    position: absolute;
+    right: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    color: var(--text-muted);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 11px;
+    cursor: pointer;
+    display: none;
+  }
+
+  .clear-btn.show {
+    display: inline-block;
+  }
+
+  .keymap-strip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+
+  .keymap-strip::-webkit-scrollbar { display: none; }
+
+  .km-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    font-size: 11px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .km-chip strong {
+    color: #93c5fd;
+    font-weight: 600;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 18px 10px;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-muted);
+    padding: 5px 11px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.14s;
+  }
+
+  .tab:hover {
+    background: var(--surface);
+    color: var(--text);
+  }
+
+  .tab.active {
+    background: var(--accent-soft);
+    border-color: rgba(59, 130, 246, 0.4);
+    color: #bfdbfe;
+  }
+
+  .tab-count {
+    font-size: 10.5px;
+    opacity: 0.75;
+    margin-left: 3px;
+  }
+
+  /* Main Content */
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 18px 16px;
+  }
+
+  .content::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .content::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 3px;
+  }
+
+  .section-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 8px 2px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .shortcut-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s;
+  }
+
+  .item:hover, .item.selected {
+    background: var(--surface-hover);
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+
+  .item-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .star-btn {
+    background: none;
+    border: none;
+    padding: 2px;
+    font-size: 14px;
+    cursor: pointer;
+    color: var(--text-dim);
+    line-height: 1;
+    margin-top: 1px;
+    flex-shrink: 0;
+    transition: transform 0.12s, color 0.12s;
+  }
+
+  .star-btn:hover {
+    transform: scale(1.15);
+    color: var(--gold);
+  }
+
+  .star-btn.pinned {
+    color: var(--gold);
+  }
+
+  .item-info {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .item-title-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .item-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .badge {
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-weight: 500;
+  }
+
+  .badge-top {
+    background: var(--gold-soft);
+    color: #fcd34d;
+  }
+
+  .badge-live {
+    background: var(--green-soft);
+    color: #6ee7b7;
+  }
+
+  .badge-app {
+    background: var(--accent-soft);
+    color: #93c5fd;
+  }
+
+  .item-desc {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+    line-height: 1.35;
+  }
+
+  .item-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .win-pill {
+    font-size: 11px;
+    padding: 3px 7px;
+    border-radius: 6px;
+    background: var(--win-bg);
+    color: var(--win-text);
+    white-space: nowrap;
+  }
+
+  .keys {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 26px;
+    height: 25px;
+    padding: 0 7px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.07));
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-bottom-width: 2px;
+    font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  }
+
+  /* Win -> Mac Comparison Cards */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .compare-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 13px;
+  }
+
+  .compare-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 5px;
+    font-weight: 600;
+    font-size: 12.5px;
+  }
+
+  .compare-arrow {
+    color: #60a5fa;
+  }
+
+  .compare-note {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  /* Settings Panel */
+  .settings-panel {
+    display: none;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px 18px;
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  .settings-panel.show {
+    display: flex;
+  }
+
+  .setting-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+
+  .setting-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .setting-desc {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+
+  .preset-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .preset-opt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 12px;
+  }
+
+  .preset-opt:hover {
+    background: var(--surface-hover);
+  }
+
+  .preset-opt.active {
+    background: var(--accent-soft);
+    border-color: rgba(59, 130, 246, 0.55);
+    color: #bfdbfe;
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .toggle-row:first-of-type {
+    border-top: none;
+    padding-top: 0;
+  }
+
+  .switch {
+    position: relative;
+    width: 38px;
+    height: 22px;
+    background: rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.18s;
+    border: none;
+    flex-shrink: 0;
+  }
+
+  .switch.on {
+    background: var(--accent);
+  }
+
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.18s;
+  }
+
+  .switch.on::after {
+    transform: translateX(16px);
+  }
+
+  .danger-btn {
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    color: #fca5a5;
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .danger-btn:hover {
+    background: rgba(239, 68, 68, 0.25);
+  }
+
+  /* Footer */
+  .footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 18px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 44px;
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    background: rgba(17, 24, 39, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #f9fafb;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .empty {
+    text-align: center;
+    padding: 46px 20px;
+    color: var(--text-dim);
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+<div class="hud">
+  <div class="header">
+    <div class="brand">
+      <div class="logo">⌘</div>
+      <div class="brand-text">
+        <span class="brand-title">Win2Mac 快捷键</span>
+        <span class="app-badge" id="appBadge">
+          <span class="app-dot"></span>
+          <span id="appNameLabel">检测中...</span>
+        </span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="pill-btn" id="hotkeyDisplayBtn" title="点击修改唤出热键">
+        ⌨️ <span id="hotkeyLabel">⌥ + /</span>
+      </button>
+      <button class="pill-btn" id="settingsBtn">⚙️ 设置</button>
+      <button class="pill-btn" id="closeBtn">Esc 关闭</button>
+    </div>
+  </div>
+
+  <div class="perm-banner" id="permBanner">
+    <span>开启「辅助功能」权限后，即可按全局组合键随时呼出，并实时读取当前软件顶部菜单快捷键。</span>
+    <button class="perm-btn" id="grantPermBtn">去系统设置开启</button>
+  </div>
+
+  <div id="mainView" style="display:flex; flex-direction:column; flex:1; min-height:0;">
+    <div class="search-wrap">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input
+          id="searchInput"
+          class="search-input"
+          type="text"
+          autocomplete="off"
+          placeholder="搜功能（如 截图 / 锁屏 / 重命名 / 刷新）或原 Windows 键（ctrl+c / alt+tab / f2）..."
+        />
+        <button id="clearSearchBtn" class="clear-btn">清空</button>
+      </div>
+      <div class="keymap-strip" id="keymapStrip"></div>
+    </div>
+
+    <div class="tabs" id="tabsBar">
+      <button class="tab active" data-tab="top">🔥 常用排行</button>
+      <button class="tab" data-tab="current">📱 当前软件 <span class="tab-count" id="currentCount"></span></button>
+      <button class="tab" data-tab="win2mac">🪟 Win → Mac 差异</button>
+      <button class="tab" data-tab="window">🖥️ 窗口与系统</button>
+      <button class="tab" data-tab="edit">✂️ 文本编辑</button>
+      <button class="tab" data-tab="screenshot">📸 截图与访达</button>
+    </div>
+
+    <div class="content" id="listContainer"></div>
+  </div>
+
+  <div class="settings-panel" id="settingsView">
+    <div class="setting-card">
+      <div class="setting-title">全局呼出组合键</div>
+      <div class="setting-desc">按下所选组合键即可立即呼出 / 隐藏快捷键面板</div>
+      <div class="preset-grid" id="presetGrid">
+        <button class="preset-opt" data-preset="opt_slash"><span>⌥ + / （Option + 斜杠）</span><span>推荐</span></button>
+        <button class="preset-opt" data-preset="cmd_shift_slash"><span>⌘ + ⇧ + /</span><span>备选</span></button>
+        <button class="preset-opt" data-preset="ctrl_opt_space"><span>⌃ + ⌥ + Space</span><span>全局</span></button>
+        <button class="preset-opt" data-preset="ctrl_shift_k"><span>⌃ + ⇧ + K</span><span>极客</span></button>
+        <button class="preset-opt" data-preset="none"><span>仅用下方修饰键 / 菜单栏图标</span><span>禁用</span></button>
+      </div>
+    </div>
+
+    <div class="setting-card">
+      <div class="setting-title">快捷修饰键手势 & 系统集成</div>
+      <div class="setting-desc">无需同时按多个键，单手即可快速查看快捷键</div>
+      <div class="toggle-row">
+        <div>
+          <div style="font-weight:500;">双击 ⌘ Command 呼出</div>
+          <div style="font-size:11px; color:var(--text-muted);">快速连按两次 Command 键（不影响正常 ⌘C/⌘V）</div>
+        </div>
+        <button class="switch" id="toggleDoubleCmd"></button>
+      </div>
+      <div class="toggle-row">
+        <div>
+          <div style="font-weight:500;">长按 ⌘ Command (0.6秒) 呼出</div>
+          <div style="font-size:11px; color:var(--text-muted);">CheatSheet 风格：按住 Command 不放弹出，点击外部关闭</div>
+        </div>
+        <button class="switch" id="toggleHoldCmd"></button>
+      </div>
+      <div class="toggle-row">
+        <div>
+          <div style="font-weight:500;">开机自动启动</div>
+          <div style="font-size:11px; color:var(--text-muted);">登录 Mac 后自动在顶部菜单栏就绪</div>
+        </div>
+        <button class="switch" id="toggleLaunchAtLogin"></button>
+      </div>
+    </div>
+
+    <div class="setting-card" style="display:flex; align-items:center; justify-content:space-between;">
+      <div>
+        <div class="setting-title" style="margin-bottom:2px;">权限与软件控制</div>
+        <div style="font-size:11.5px; color:var(--text-muted);" id="permStatusText">正在检测辅助功能权限...</div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="pill-btn" id="openPermSettingsBtn">打开辅助功能设置</button>
+        <button class="danger-btn" id="quitAppBtn">退出软件</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>点击 ★ 置顶常用项 · 点击条目可提升常用排序 · ↑↓ 键选择 · Esc 关闭</span>
+    <span id="footerStats">共 0 条快捷键</span>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const state = {
+    trusted: false,
+    frontApp: { bundleId: "", name: "系统桌面" },
+    liveMenuShortcuts: [],
+    data: { keyMap: [], systemShortcuts: [], appShortcuts: {} },
+    config: {
+      comboPreset: "opt_slash",
+      doubleCmd: true,
+      holdCmd: false,
+      launchAtLogin: false,
+      pinnedIds: [],
+      usageCounts: {}
+    },
+    activeTab: "top",
+    searchQuery: "",
+    selectedIndex: -1,
+    showingSettings: false
+  };
+
+  const PRESET_LABELS = {
+    opt_slash: "⌥ + /",
+    cmd_shift_slash: "⌘ + ⇧ + /",
+    ctrl_opt_space: "⌃ + ⌥ + Space",
+    ctrl_shift_k: "⌃ + ⇧ + K",
+    none: "菜单栏 / ⌘手势"
+  };
+
+  function post(action, payload) {
+    if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.app) {
+      window.webkit.messageHandlers.app.postMessage(JSON.stringify({ action, payload: payload || {} }));
+    }
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 1500);
+  }
+
+  // Called by native JXA whenever HUD opens or state updates
+  window.receiveAppState = function(payload) {
+    if (typeof payload === "string") payload = JSON.parse(payload);
+    if (payload.trusted !== undefined) state.trusted = payload.trusted;
+    if (payload.frontApp) state.frontApp = payload.frontApp;
+    if (payload.liveMenuShortcuts) state.liveMenuShortcuts = payload.liveMenuShortcuts;
+    if (payload.data) state.data = payload.data;
+    if (payload.config) state.config = Object.assign({}, state.config, payload.config);
+
+    if (payload.resetView) {
+      state.showingSettings = false;
+      state.searchQuery = "";
+      state.selectedIndex = -1;
+      document.getElementById("searchInput").value = "";
+      document.getElementById("clearSearchBtn").classList.remove("show");
+    }
+
+    renderAll();
+
+    if (payload.focusSearch) {
+      setTimeout(() => {
+        const inp = document.getElementById("searchInput");
+        if (!state.showingSettings) inp.focus();
+      }, 30);
+    }
+  };
+
+  function resolveAppPreset(bundleId) {
+    const map = state.data.appShortcuts || {};
+    let entry = map[bundleId];
+    if (entry && entry.aliasOf) entry = map[entry.aliasOf];
+    return entry || null;
+  }
+
+  function makeItemId(source, title, macKeys) {
+    return source + ":" + title + ":" + (macKeys || []).join("+");
+  }
+
+  function buildUnifiedList() {
+    const pinnedSet = new Set(state.config.pinnedIds || []);
+    const usage = state.config.usageCounts || {};
+    const bundleId = state.frontApp.bundleId || "";
+    const appPreset = resolveAppPreset(bundleId);
+
+    const items = [];
+    const seenKeys = new Set();
+
+    // 1. Curated shortcuts for active app (if available)
+    if (appPreset && Array.isArray(appPreset.shortcuts)) {
+      appPreset.shortcuts.forEach((s) => {
+        const id = s.id || makeItemId("app", s.title, s.mac);
+        const keySig = (s.mac || []).join("+").toUpperCase();
+        seenKeys.add(keySig + "::" + s.title);
+        items.push({
+          id,
+          title: s.title,
+          desc: s.desc || "",
+          mac: s.mac || [],
+          win: s.win || "",
+          category: "current",
+          baseFreq: s.freq || 85,
+          source: "app_preset",
+          sourceLabel: appPreset.name || state.frontApp.name,
+          keywords: (s.keywords || "") + " " + (s.win || "")
+        });
+      });
+    }
+
+    // 2. Live menu bar shortcuts scanned via AXUIElement
+    (state.liveMenuShortcuts || []).forEach((s) => {
+      const keySig = (s.mac || []).join("+").toUpperCase();
+      const id = makeItemId("live", s.title, s.mac);
+      // Avoid duplicating exact same shortcut+title from preset
+      if (seenKeys.has(keySig + "::" + s.title)) return;
+      items.push({
+        id,
+        title: s.title,
+        desc: s.menuPath ? ("菜单路径：" + s.menuPath) : "当前应用菜单可用快捷键",
+        mac: s.mac || [],
+        win: s.win || "",
+        category: "current",
+        baseFreq: s.freq || 55,
+        source: "live_menu",
+        sourceLabel: "当前菜单",
+        keywords: (s.menuPath || "") + " " + (s.keywords || "")
+      });
+    });
+
+    // 3. System-wide essential shortcuts
+    (state.data.systemShortcuts || []).forEach((s) => {
+      const id = s.id || makeItemId("sys", s.title, s.mac);
+      items.push({
+        id,
+        title: s.title,
+        desc: s.desc || "",
+        mac: s.mac || [],
+        win: s.win || "",
+        category: s.category || "system",
+        baseFreq: s.freq || 70,
+        source: "system",
+        sourceLabel: "系统通用",
+        keywords: (s.keywords || "") + " " + (s.win || "")
+      });
+    });
+
+    // Compute dynamic ranking score: Pinned >> Current App Top + Usage Boost + Base Frequency
+    items.forEach((item) => {
+      const isPinned = pinnedSet.has(item.id);
+      const count = usage[item.id] || 0;
+      const appBonus = (item.source === "app_preset") ? 14 : (item.source === "live_menu" ? 4 : 0);
+      item.pinned = isPinned;
+      item.score = (isPinned ? 10000 : 0) + item.baseFreq + appBonus + Math.min(count * 3, 30);
+    });
+
+    items.sort((a, b) => b.score - a.score);
+    return items;
+  }
+
+  function filterItems(allItems) {
+    const q = state.searchQuery.trim().toLowerCase();
+    const tab = state.activeTab;
+
+    let filtered = allItems;
+    if (!q) {
+      if (tab === "current") {
+        filtered = allItems.filter(i => i.source === "app_preset" || i.source === "live_menu");
+      } else if (tab === "window") {
+        filtered = allItems.filter(i => i.category === "window" || i.category === "system");
+      } else if (tab === "edit") {
+        filtered = allItems.filter(i => i.category === "edit");
+      } else if (tab === "screenshot") {
+        filtered = allItems.filter(i => i.category === "screenshot" || (i.source === "app_preset" && state.frontApp.bundleId === "com.apple.finder"));
+      }
+    } else {
+      const tokens = q.split(/\s+/).filter(Boolean);
+      filtered = allItems.filter((item) => {
+        const hay = [
+          item.title,
+          item.desc,
+          item.win,
+          item.keywords,
+          item.sourceLabel,
+          (item.mac || []).join(" ")
+        ].join(" ").toLowerCase();
+        return tokens.every(t => hay.includes(t));
+      });
+    }
+    return filtered;
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderAll() {
+    // Header & Banner
+    const appName = (state.frontApp && state.frontApp.name) ? state.frontApp.name : "桌面";
+    const appPreset = resolveAppPreset(state.frontApp.bundleId || "");
+    const liveCount = (state.liveMenuShortcuts || []).length + (appPreset ? appPreset.shortcuts.length : 0);
+    document.getElementById("appNameLabel").textContent = appName + (liveCount > 0 ? ` (${liveCount})` : "");
+    document.getElementById("currentCount").textContent = liveCount > 0 ? liveCount : "";
+
+    const permBanner = document.getElementById("permBanner");
+    if (!state.trusted) permBanner.classList.add("show");
+    else permBanner.classList.remove("show");
+
+    document.getElementById("permStatusText").textContent = state.trusted
+      ? "✅ 已授予「辅助功能」权限，可读取当前应用菜单与全局组合键。"
+      : "⚠️ 尚未授予「辅助功能」权限，全局组合键与当前菜单扫描受限。";
+
+    // Hotkey label
+    const presetLabel = PRESET_LABELS[state.config.comboPreset] || "⌥ + /";
+    const triggerText = state.config.comboPreset === "none" && state.config.doubleCmd
+      ? "双击 ⌘"
+      : (state.config.doubleCmd ? `${presetLabel} / 双击⌘` : presetLabel);
+    document.getElementById("hotkeyLabel").textContent = triggerText;
+
+    // Settings view toggle
+    document.getElementById("mainView").style.display = state.showingSettings ? "none" : "flex";
+    document.getElementById("settingsView").classList.toggle("show", state.showingSettings);
+    document.getElementById("settingsBtn").classList.toggle("active", state.showingSettings);
+
+    // Settings controls
+    document.querySelectorAll(".preset-opt").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.preset === state.config.comboPreset);
+    });
+    document.getElementById("toggleDoubleCmd").classList.toggle("on", !!state.config.doubleCmd);
+    document.getElementById("toggleHoldCmd").classList.toggle("on", !!state.config.holdCmd);
+    document.getElementById("toggleLaunchAtLogin").classList.toggle("on", !!state.config.launchAtLogin);
+
+    // Keymap strip
+    const strip = document.getElementById("keymapStrip");
+    strip.innerHTML = (state.data.keyMap || []).map(k =>
+      `<span class="km-chip" title="${escapeHtml(k.note)}">${escapeHtml(k.win)} ➔ <strong>${escapeHtml(k.mac)}</strong></span>`
+    ).join("");
+
+    // Tabs active state
+    document.querySelectorAll(".tab").forEach(t => {
+      t.classList.toggle("active", t.dataset.tab === state.activeTab);
+    });
+
+    // List content
+    const container = document.getElementById("listContainer");
+    if (state.activeTab === "win2mac" && !state.searchQuery.trim()) {
+      renderWin2MacView(container);
+      return;
+    }
+
+    const allItems = buildUnifiedList();
+    const list = filterItems(allItems);
+    document.getElementById("footerStats").textContent = `显示 ${list.length} 条快捷键（常用已置顶优先）`;
+
+    if (list.length === 0) {
+      if (state.activeTab === "current" && !state.trusted) {
+        container.innerHTML = `<div class="empty">当前未开启「辅助功能」权限，暂无法读取「${escapeHtml(appName)}」的菜单快捷键。<br><br>请点击上方黄色提示栏的「去系统设置开启」，或切换到「🔥 常用排行」查看通用快捷键。</div>`;
+      } else {
+        container.innerHTML = `<div class="empty">没有找到匹配「${escapeHtml(state.searchQuery)}」的快捷键，试试输入“截图”、“锁屏”、“ctrl+c”等关键词。</div>`;
+      }
+      return;
+    }
+
+    const html = [];
+    if (!state.searchQuery.trim() && state.activeTab === "top") {
+      html.push(`<div class="section-title"><span>高频常用 & 当前软件推荐</span><span>按使用频率排序</span></div>`);
+    }
+
+    html.push(`<div class="shortcut-list">`);
+    list.forEach((item, idx) => {
+      const kbdHtml = (item.mac || []).map(k => `<span class="kbd">${escapeHtml(k)}</span>`).join("");
+      const winHtml = item.win ? `<span class="win-pill">Win: ${escapeHtml(item.win)}</span>` : "";
+      let badgeHtml = "";
+      if (item.pinned) badgeHtml = `<span class="badge badge-top">已置顶</span>`;
+      else if (item.source === "app_preset") badgeHtml = `<span class="badge badge-app">${escapeHtml(item.sourceLabel)}</span>`;
+      else if (item.source === "live_menu") badgeHtml = `<span class="badge badge-live">当前菜单</span>`;
+      else if (item.baseFreq >= 93) badgeHtml = `<span class="badge badge-top">高频必背</span>`;
+
+      const selClass = idx === state.selectedIndex ? " selected" : "";
+      html.push(`
+        <div class="item${selClass}" data-idx="${idx}" data-id="${escapeHtml(item.id)}">
+          <div class="item-left">
+            <button class="star-btn ${item.pinned ? "pinned" : ""}" data-pin="${escapeHtml(item.id)}" title="${item.pinned ? "取消置顶" : "置顶到最前"}">${item.pinned ? "★" : "☆"}</button>
+            <div class="item-info">
+              <div class="item-title-row">
+                <span class="item-title">${escapeHtml(item.title)}</span>
+                ${badgeHtml}
+              </div>
+              ${item.desc ? `<div class="item-desc">${escapeHtml(item.desc)}</div>` : ""}
+            </div>
+          </div>
+          <div class="item-right">
+            ${winHtml}
+            <div class="keys">${kbdHtml}</div>
+          </div>
+        </div>
+      `);
+    });
+    html.push(`</div>`);
+    container.innerHTML = html.join("");
+
+    // Bind row events
+    container.querySelectorAll(".star-btn").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const id = btn.dataset.pin;
+        togglePin(id);
+      });
+    });
+    container.querySelectorAll(".item").forEach((row) => {
+      row.addEventListener("click", () => {
+        const id = row.dataset.id;
+        bumpUsage(id);
+        const title = row.querySelector(".item-title").textContent;
+        const keys = Array.from(row.querySelectorAll(".kbd")).map(k => k.textContent).join(" + ");
+        showToast(`常用度已提升：${title} (${keys})`);
+      });
+    });
+  }
+
+  function renderWin2MacView(container) {
+    const cards = (state.data.keyMap || []).map(k => `
+      <div class="compare-card">
+        <div class="compare-head">
+          <span>Windows: ${escapeHtml(k.win)}</span>
+          <span class="compare-arrow">➔ Mac: ${escapeHtml(k.mac)}</span>
+        </div>
+        <div class="compare-note">${escapeHtml(k.note)}</div>
+      </div>
+    `).join("");
+
+    const traps = [
+      { w: "关闭红叉 ❌", m: "⌘ + W vs ⌘ + Q", note: "Windows 点右上角红叉会退出软件；Mac 点左上角红叉只是关闭窗口，软件还在后台运行，按 ⌘+Q 才是彻底退出。" },
+      { w: "剪切文件 Ctrl+X", m: "先 ⌘C 再 ⌘⌥V", note: "Finder 中不能按 ⌘X 剪切文件！先按 ⌘C 复制，切到目标文件夹再按 ⌘+Option+V 就能直接移动过去。" },
+      { w: "回车打开文件", m: "Return 改名 / ⌘↓ 打开", note: "在访达选中文件按回车是重命名（类似 Windows F2），按 ⌘+↓ 或 ⌘+O 才是打开文件/进入文件夹。" },
+      { w: "向后删字 Delete", m: "Fn + ⌫ (Delete)", note: "Mac 键盘右上角的 Delete 键其实等同于 Windows 的 Backspace（向左删）；按住 Fn + Delete 才是向后删。" }
+    ].map(t => `
+      <div class="compare-card">
+        <div class="compare-head">
+          <span>${escapeHtml(t.w)}</span>
+          <span class="compare-arrow">${escapeHtml(t.m)}</span>
+        </div>
+        <div class="compare-note">${escapeHtml(t.note)}</div>
+      </div>
+    `).join("");
+
+    container.innerHTML = `
+      <div class="section-title"><span>核心按键映射表</span><span>Windows 习惯对照</span></div>
+      <div class="compare-grid">${cards}</div>
+      <div class="section-title"><span>Windows 转 Mac 最容易踩的 4 个习惯差异</span><span>避坑必看</span></div>
+      <div class="compare-grid">${traps}</div>
+    `;
+    document.getElementById("footerStats").textContent = "Win → Mac 核心操作差异指南";
+  }
+
+  function togglePin(id) {
+    const arr = state.config.pinnedIds || [];
+    const idx = arr.indexOf(id);
+    if (idx >= 0) {
+      arr.splice(idx, 1);
+      showToast("已取消置顶");
+    } else {
+      arr.unshift(id);
+      showToast("已置顶到最前列 ★");
+    }
+    state.config.pinnedIds = arr;
+    post("saveConfig", state.config);
+    renderAll();
+  }
+
+  function bumpUsage(id) {
+    if (!state.config.usageCounts) state.config.usageCounts = {};
+    state.config.usageCounts[id] = (state.config.usageCounts[id] || 0) + 1;
+    post("saveConfig", state.config);
+    renderAll();
+  }
+
+  // Event listeners
+  document.getElementById("searchInput").addEventListener("input", (e) => {
+    state.searchQuery = e.target.value;
+    state.selectedIndex = -1;
+    document.getElementById("clearSearchBtn").classList.toggle("show", state.searchQuery.length > 0);
+    renderAll();
+  });
+
+  document.getElementById("clearSearchBtn").addEventListener("click", () => {
+    state.searchQuery = "";
+    state.selectedIndex = -1;
+    const inp = document.getElementById("searchInput");
+    inp.value = "";
+    inp.focus();
+    document.getElementById("clearSearchBtn").classList.remove("show");
+    renderAll();
+  });
+
+  document.getElementById("tabsBar").addEventListener("click", (e) => {
+    const btn = e.target.closest(".tab");
+    if (!btn) return;
+    state.activeTab = btn.dataset.tab;
+    state.selectedIndex = -1;
+    renderAll();
+  });
+
+  document.getElementById("closeBtn").addEventListener("click", () => post("hide"));
+  document.getElementById("settingsBtn").addEventListener("click", () => {
+    state.showingSettings = !state.showingSettings;
+    renderAll();
+  });
+  document.getElementById("hotkeyDisplayBtn").addEventListener("click", () => {
+    state.showingSettings = !state.showingSettings;
+    renderAll();
+  });
+  document.getElementById("grantPermBtn").addEventListener("click", () => post("openAccessibility"));
+  document.getElementById("openPermSettingsBtn").addEventListener("click", () => post("openAccessibility"));
+  document.getElementById("quitAppBtn").addEventListener("click", () => post("quit"));
+
+  document.getElementById("presetGrid").addEventListener("click", (e) => {
+    const btn = e.target.closest(".preset-opt");
+    if (!btn) return;
+    state.config.comboPreset = btn.dataset.preset;
+    post("saveConfig", state.config);
+    renderAll();
+    showToast("呼出组合键已更新为：" + (PRESET_LABELS[btn.dataset.preset] || ""));
+  });
+
+  document.getElementById("toggleDoubleCmd").addEventListener("click", () => {
+    state.config.doubleCmd = !state.config.doubleCmd;
+    post("saveConfig", state.config);
+    renderAll();
+  });
+
+  document.getElementById("toggleHoldCmd").addEventListener("click", () => {
+    state.config.holdCmd = !state.config.holdCmd;
+    post("saveConfig", state.config);
+    renderAll();
+  });
+
+  document.getElementById("toggleLaunchAtLogin").addEventListener("click", () => {
+    state.config.launchAtLogin = !state.config.launchAtLogin;
+    post("setLaunchAtLogin", { enabled: state.config.launchAtLogin });
+    post("saveConfig", state.config);
+    renderAll();
+  });
+
+  // Keyboard navigation inside HUD
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      if (state.showingSettings) {
+        state.showingSettings = false;
+        renderAll();
+      } else if (state.searchQuery) {
+        state.searchQuery = "";
+        document.getElementById("searchInput").value = "";
+        document.getElementById("clearSearchBtn").classList.remove("show");
+        renderAll();
+      } else {
+        post("hide");
+      }
+      return;
+    }
+    const items = document.querySelectorAll(".item");
+    if (!items.length || state.showingSettings) return;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      state.selectedIndex = (state.selectedIndex + 1) % items.length;
+      renderAll();
+      const sel = document.querySelector(".item.selected");
+      if (sel) sel.scrollIntoView({ block: "nearest" });
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      state.selectedIndex = state.selectedIndex <= 0 ? items.length - 1 : state.selectedIndex - 1;
+      renderAll();
+      const sel = document.querySelector(".item.selected");
+      if (sel) sel.scrollIntoView({ block: "nearest" });
+    } else if (e.key === "Enter" && state.selectedIndex >= 0) {
+      const sel = document.querySelector(".item.selected");
+      if (sel) sel.click();
+    }
+  });
+
+  // Notify native host that WebView DOM and JS are ready
+  post("ready");
+</script>
+</body>
+</html>
