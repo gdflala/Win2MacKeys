@@ -1,5 +1,6 @@
 ObjC.import("Cocoa");
 ObjC.import("WebKit");
+ObjC.import("CoreGraphics");
 ObjC.import("ApplicationServices");
 
 // ============================================================================
@@ -40,6 +41,30 @@ const VKEY_MAP = {
   98: "F7", 100: "F8", 101: "F9", 109: "F10", 103: "F11", 111: "F12"
 };
 
+const KEY_TO_VCODE = {
+  A: 0, S: 1, D: 2, F: 3, H: 4, G: 5, Z: 6, X: 7, C: 8, V: 9, B: 11,
+  Q: 12, W: 13, E: 14, R: 15, Y: 16, T: 17,
+  "1": 18, "2": 19, "3": 20, "4": 21, "6": 22, "5": 23, "=": 24,
+  "9": 25, "7": 26, "-": 27, "8": 28, "0": 29, "]": 30,
+  O: 31, U: 32, "[": 33, I: 34, P: 35, L: 37, J: 38, "'": 39,
+  K: 40, ";": 41, "\\": 42, ",": 43, "/": 44, N: 45, M: 46, ".": 47, "`": 50,
+  RETURN: 36, "↩": 36, ENTER: 76, "⌤": 76,
+  TAB: 48, "⇥": 48,
+  SPACE: 49,
+  "⌫": 51, DELETE: 51, BACKSPACE: 51,
+  ESC: 53, "⎋": 53,
+  "⌦": 117,
+  "←": 123, "→": 124, "↓": 125, "↑": 126,
+  "↖": 115, "⇞": 116, "↘": 119, "⇟": 121,
+  F1: 122, F2: 120, F3: 99, F4: 118, F5: 96, F6: 97,
+  F7: 98, F8: 100, F9: 101, F10: 109, F11: 103, F12: 111
+};
+
+const SHIFTED_CHAR_MAP = {
+  "?": "/", "+": "=", "_": "-", "<": ",", ">": ".", ":": ";",
+  "\"": "'", "|": "\\", "~": "`", "{": "[", "}": "]"
+};
+
 const COMMON_MENU_RE = /(新建|打开|保存|关闭|撤销|重做|剪切|复制|粘贴|全选|查找|替换|刷新|重新载入|标签|窗口|全屏|最小化|隐藏|设置|偏好|打印|导出|下载|历史|书签|后退|前进|缩放|放大|缩小|退出|new|open|save|close|undo|redo|cut|copy|paste|select all|find|replace|reload|refresh|tab|window|full screen|minimize|hide|settings|preferences|print|export|download|history|bookmark|back|forward|zoom|quit)/i;
 
 // Keep strong global references so JXA GC never collects Cocoa delegates/monitors
@@ -55,6 +80,9 @@ const G = {
   localMonitor: null,
   holdTimer: null,
   permTimer: null,
+  execTimer: null,
+  pendingExec: null,
+  ignoreEventsUntil: 0,
   previousApp: null,
   lastFrontApp: { bundleId: "", name: "桌面", pid: 0 },
   config: null,
@@ -500,6 +528,153 @@ function stopPermPollTimer() {
 }
 
 // ============================================================================
+// Command Execution (CGEvent Keystroke & AXPress Menu Fallback)
+// ============================================================================
+function parseMacKeysToChord(macKeys) {
+  if (!Array.isArray(macKeys) || macKeys.length === 0) return null;
+  // Special case: double Shift (e.g. IntelliJ Search Everywhere)
+  if (macKeys.length === 2 && macKeys[0] === "⇧" && macKeys[1] === "⇧") {
+    return { doubleShift: true };
+  }
+
+  let flags = 0;
+  let mainKey = null;
+  let useForwardDelete = false;
+
+  for (let i = 0; i < macKeys.length; i++) {
+    const token = String(macKeys[i]).trim();
+    if (token === "⌘") flags |= Number($.kCGEventFlagMaskCommand);
+    else if (token === "⇧") flags |= Number($.kCGEventFlagMaskShift);
+    else if (token === "⌥") flags |= Number($.kCGEventFlagMaskAlternate);
+    else if (token === "⌃") flags |= Number($.kCGEventFlagMaskControl);
+    else if (token === "Fn") useForwardDelete = true;
+    else mainKey = token;
+  }
+
+  if (!mainKey) return null;
+  // Reject range / multi-choice notation like "← / →" or "1~8"
+  if (mainKey.indexOf(" / ") >= 0 || mainKey.indexOf("~") >= 0) return null;
+
+  if (useForwardDelete && (mainKey === "⌫" || mainKey === "Delete")) {
+    return { keyCode: 117, flags: flags };
+  }
+
+  let lookup = mainKey;
+  if (SHIFTED_CHAR_MAP[lookup]) {
+    lookup = SHIFTED_CHAR_MAP[lookup];
+    flags |= Number($.kCGEventFlagMaskShift);
+  }
+  const upper = lookup.toUpperCase();
+  const keyCode = KEY_TO_VCODE[lookup] !== undefined ? KEY_TO_VCODE[lookup] : KEY_TO_VCODE[upper];
+  if (keyCode === undefined) return null;
+
+  return { keyCode, flags };
+}
+
+function postKeyChord(chord) {
+  if (!chord) return false;
+  G.ignoreEventsUntil = Date.now() + 250;
+
+  if (chord.doubleShift) {
+    const shiftFlag = Number($.kCGEventFlagMaskShift);
+    for (let i = 0; i < 2; i++) {
+      const d = $.CGEventCreateKeyboardEvent(null, 56, true);
+      $.CGEventSetFlags(d, shiftFlag);
+      $.CGEventPost($.kCGHIDEventTap, d);
+      const u = $.CGEventCreateKeyboardEvent(null, 56, false);
+      $.CGEventSetFlags(u, 0);
+      $.CGEventPost($.kCGHIDEventTap, u);
+    }
+    return true;
+  }
+
+  const down = $.CGEventCreateKeyboardEvent(null, chord.keyCode, true);
+  $.CGEventSetFlags(down, chord.flags);
+  $.CGEventPost($.kCGHIDEventTap, down);
+
+  const up = $.CGEventCreateKeyboardEvent(null, chord.keyCode, false);
+  $.CGEventSetFlags(up, chord.flags);
+  $.CGEventPost($.kCGHIDEventTap, up);
+  return true;
+}
+
+function pressMenuByPath(pid, menuPath) {
+  if (!pid || !menuPath || !isTrusted(false)) return false;
+  const parts = String(menuPath).split(" › ").map(s => s.trim()).filter(Boolean);
+  if (parts.length < 2) return false;
+
+  try {
+    const appEl = $.AXUIElementCreateApplication(pid);
+    const menuBar = axCopy(appEl, "AXMenuBar");
+    if (!menuBar) return false;
+
+    let currentContainer = menuBar;
+    let targetEl = null;
+
+    for (let p = 0; p < parts.length; p++) {
+      const name = parts[p];
+      const children = axCopy(currentContainer, "AXChildren");
+      if (!children || typeof children.count === "undefined") return false;
+
+      let matched = null;
+      const count = Number(children.count);
+      for (let i = 0; i < count; i++) {
+        const child = children.objectAtIndex(i);
+        const role = axString(child, "AXRole");
+        if (role === "AXMenu") {
+          // Descend into intermediate AXMenu wrapper
+          const sub = axCopy(child, "AXChildren");
+          if (sub && typeof sub.count !== "undefined") {
+            const subCount = Number(sub.count);
+            for (let j = 0; j < subCount; j++) {
+              const item = sub.objectAtIndex(j);
+              if (axString(item, "AXTitle").trim() === name) {
+                matched = item;
+                break;
+              }
+            }
+          }
+        } else if (axString(child, "AXTitle").trim() === name) {
+          matched = child;
+        }
+        if (matched) break;
+      }
+      if (!matched) return false;
+
+      if (p === parts.length - 1) {
+        targetEl = matched;
+      } else {
+        const subChildren = axCopy(matched, "AXChildren");
+        if (!subChildren || typeof subChildren.count === "undefined" || Number(subChildren.count) === 0) return false;
+        currentContainer = subChildren.objectAtIndex(0);
+      }
+    }
+
+    if (targetEl) {
+      return Number($.AXUIElementPerformAction(targetEl, $("AXPress"))) === 0;
+    }
+  } catch (e) {}
+  return false;
+}
+
+function executeShortcutCommand(payload) {
+  if (!payload) return;
+  if (G.execTimer) {
+    try { G.execTimer.invalidate; } catch (e) {}
+    G.execTimer = null;
+  }
+  G.pendingExec = {
+    mac: payload.mac || [],
+    menuPath: payload.menuPath || "",
+    pid: G.lastFrontApp.pid || 0
+  };
+  hideHUD();
+  G.execTimer = $.NSTimer.scheduledTimerWithTimeIntervalTargetSelectorUserInfoRepeats(
+    0.16, G.delegate, "onExecutePendingTimer:", null, false
+  );
+}
+
+// ============================================================================
 // Global & Local Hotkey Handling
 // ============================================================================
 function cancelHoldTimer() {
@@ -513,6 +688,7 @@ function handleKeyboardEvent(event) {
   const type = Number(event.type);
   const flags = Number(event.modifierFlags) & MOD_MASK;
   const now = Date.now();
+  if (now < G.ignoreEventsUntil) return;
 
   // KeyDown = 10, FlagsChanged = 12
   if (type === 10) {
@@ -632,6 +808,7 @@ function registerClasses() {
             const msg = JSON.parse(raw);
             if (msg.action === "ready") pushStateToWebView({ resetView: true, focusSearch: G.isVisible });
             else if (msg.action === "hide") hideHUD();
+            else if (msg.action === "execute") executeShortcutCommand(msg.payload || {});
             else if (msg.action === "quit") $.NSApp.terminate(null);
             else if (msg.action === "openAccessibility") openAccessibilitySettings();
             else if (msg.action === "saveConfig") saveConfig(msg.payload || {});
@@ -689,6 +866,21 @@ function registerClasses() {
           }
           if (!G.isVisible && G.permPollCount > 60) {
             stopPermPollTimer();
+          }
+        }
+      },
+      "onExecutePendingTimer:": {
+        types: ["void", ["id"]],
+        implementation: function() {
+          G.execTimer = null;
+          const job = G.pendingExec;
+          G.pendingExec = null;
+          if (!job) return;
+          const chord = parseMacKeysToChord(job.mac);
+          if (chord) {
+            postKeyChord(chord);
+          } else if (job.menuPath) {
+            pressMenuByPath(job.pid, job.menuPath);
           }
         }
       }

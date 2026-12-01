@@ -461,6 +461,21 @@
     white-space: nowrap;
   }
 
+  .exec-hint {
+    font-size: 10.5px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(16, 185, 129, 0.16);
+    color: #6ee7b7;
+    opacity: 0;
+    transition: opacity 0.12s;
+    white-space: nowrap;
+  }
+
+  .item:hover .exec-hint, .item.selected .exec-hint {
+    opacity: 1;
+  }
+
   .keys {
     display: flex;
     align-items: center;
@@ -787,7 +802,7 @@
   </div>
 
   <div class="footer">
-    <span>点击 ★ 置顶常用项 · 点击条目可提升常用排序 · ↑↓ 键选择 · Esc 关闭</span>
+    <span>点击条目直接执行 · 点击 ★ 置顶常用项 · ↑↓ 选择后 Enter 执行 · Esc 关闭</span>
     <span id="footerStats">共 0 条快捷键</span>
   </div>
 </div>
@@ -921,6 +936,7 @@
         baseFreq: s.freq || 55,
         source: "live_menu",
         sourceLabel: "当前菜单",
+        menuPath: s.menuPath || "",
         keywords: (s.menuPath || "") + " " + (s.keywords || "")
       });
     });
@@ -1078,6 +1094,9 @@
       else if (item.baseFreq >= 93) badgeHtml = `<span class="badge badge-top">高频必背</span>`;
 
       const selClass = idx === state.selectedIndex ? " selected" : "";
+      const isRange = (item.mac || []).some(k => String(k).includes(" / ") || String(k).includes("~"));
+      const canExec = !isRange || !!item.menuPath;
+      const execHintHtml = canExec ? `<span class="exec-hint">▶ 执行</span>` : "";
       html.push(`
         <div class="item${selClass}" data-idx="${idx}" data-id="${escapeHtml(item.id)}">
           <div class="item-left">
@@ -1091,6 +1110,7 @@
             </div>
           </div>
           <div class="item-right">
+            ${execHintHtml}
             ${winHtml}
             <div class="keys">${kbdHtml}</div>
           </div>
@@ -1110,11 +1130,24 @@
     });
     container.querySelectorAll(".item").forEach((row) => {
       row.addEventListener("click", () => {
-        const id = row.dataset.id;
-        bumpUsage(id);
-        const title = row.querySelector(".item-title").textContent;
-        const keys = Array.from(row.querySelectorAll(".kbd")).map(k => k.textContent).join(" + ");
-        showToast(`常用度已提升：${title} (${keys})`);
+        const idx = Number(row.dataset.idx);
+        const item = list[idx];
+        if (!item) return;
+        bumpUsage(item.id, false);
+        const isRange = (item.mac || []).some(k => String(k).includes(" / ") || String(k).includes("~"));
+        if (isRange && !item.menuPath) {
+          showToast("此项为组合范围提示，请在目标软件中直接按对应键");
+          return;
+        }
+        if (!state.trusted) {
+          showToast("请先开启「辅助功能」权限后再直接执行命令");
+          return;
+        }
+        post("execute", {
+          mac: item.mac || [],
+          menuPath: item.menuPath || "",
+          title: item.title || ""
+        });
       });
     });
   }
@@ -1169,11 +1202,11 @@
     renderAll();
   }
 
-  function bumpUsage(id) {
+  function bumpUsage(id, shouldRender = true) {
     if (!state.config.usageCounts) state.config.usageCounts = {};
     state.config.usageCounts[id] = (state.config.usageCounts[id] || 0) + 1;
     post("saveConfig", state.config);
-    renderAll();
+    if (shouldRender) renderAll();
   }
 
   // Event listeners
